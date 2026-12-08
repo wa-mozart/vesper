@@ -1,6 +1,6 @@
 import { makeBackup, openDatabase, readBackup, readDatabase, readUpgradedDatabase,
   reminderPromptCount, visualizationPromptCount, writeDatabase } from "./storage.js";
-import { clockText, currentPrompt, moveClock, secondsFor } from "./timing.js";
+import { clockText, currentPrompt, moveClock, promptSlot, secondsFor } from "./timing.js";
 
 const app = document.querySelector("#app");
 const fullVisualizationIndex = 4;
@@ -514,20 +514,19 @@ function advanceRecord(record, now) {
   return { advanced: next.index !== previousIndex, complete: next.complete };
 }
 
-function shortVisualizationText(record) {
-  if (!usesFullVisualization(record.practiceId, record.index)) return null;
-  const item = record.snapshot[record.index];
-  return currentPrompt(item, record.elapsed, minuteSlots(record.practiceId, record.index, item)) || item.title;
+function currentPromptSlot(record) {
+  const { snapshot, index, elapsed, practiceId } = record;
+  const item = snapshot[index];
+  return promptSlot(item, elapsed, minuteSlots(practiceId, index, item));
 }
 
 function tick({ checkpoint = false, ring = true } = {}) {
   if (!playing || playing.paused || playing.complete) return;
   const now = Date.now();
   const { record } = playing;
-  const previousVisualization = ring ? shortVisualizationText(record) : null;
+  const previousPromptSlot = ring ? currentPromptSlot(record) : null;
   const { advanced, complete } = advanceRecord(record, now);
-  const visualizationChanged = previousVisualization !== null && previousVisualization !== shortVisualizationText(record);
-  if (ring && (advanced || complete || visualizationChanged)) ding();
+  if (ring && (advanced || complete || previousPromptSlot !== currentPromptSlot(record))) ding();
   if (complete) {
     playing.complete = true;
     finishSession(record, "completed");

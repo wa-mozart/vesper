@@ -5,11 +5,16 @@ export function clockText(seconds) {
   return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
 }
 
+export function promptSlot(section, elapsed, useMinuteSlots) {
+  if (!section.prompts.length) return -1;
+  const slotLength = useMinuteSlots ? 60 : secondsFor(section) / section.prompts.length;
+  return Math.floor(elapsed / slotLength);
+}
+
 export function currentPrompt(section, elapsed, useMinuteSlots) {
   const { prompts, numbered } = section;
   if (!prompts.length) return section.fixedPrompt || "";
-  const slotLength = useMinuteSlots ? 60 : secondsFor(section) / prompts.length;
-  const index = Math.floor(elapsed / slotLength);
+  const index = promptSlot(section, elapsed, useMinuteSlots);
   const prompt = prompts[index];
   return prompt?.trim() || (numbered && index < prompts.length ? section.label + " #" + (index + 1) : "");
 }

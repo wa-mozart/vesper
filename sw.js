@@ -1,5 +1,5 @@
 const prefix = "quiet-practice-app-";
-const version = prefix + "18";
+const version = prefix + "19";
 const base = self.registration.scope;
 const home = new URL(base);
 const shell = new URL("./index.html", base).href;
